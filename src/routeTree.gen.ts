@@ -9,33 +9,33 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LibraryRouteImport } from './routes/library'
-import { Route as IdRouteImport } from './routes/$id'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiVersionRouteImport } from './routes/api/version'
-import { Route as ApiUploadRouteImport } from './routes/api/upload'
-import { Route as ApiSetupRouteImport } from './routes/api/setup'
-import { Route as ApiRegisterRouteImport } from './routes/api/register'
+import { Route as IdRouteImport } from './routes/$id'
+import { Route as LibraryRouteImport } from './routes/library'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
-import { Route as ApiViewIdRouteImport } from './routes/api/view.$id'
-import { Route as ApiUploadIdRouteImport } from './routes/api/upload.$id'
-import { Route as ApiStoryboardIdRouteImport } from './routes/api/storyboard.$id'
-import { Route as ApiStoryboardVttIdRouteImport } from './routes/api/storyboard-vtt.$id'
-import { Route as ApiPosterIdRouteImport } from './routes/api/poster.$id'
-import { Route as ApiMediaIdRouteImport } from './routes/api/media.$id'
-import { Route as ApiLikesIdRouteImport } from './routes/api/likes.$id'
-import { Route as ApiImageIdRouteImport } from './routes/api/image.$id'
-import { Route as ApiCommentsIdRouteImport } from './routes/api/comments.$id'
-import { Route as ApiCaptionsIdRouteImport } from './routes/api/captions.$id'
-import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
-import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
-import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiRegisterRouteImport } from './routes/api/register'
+import { Route as ApiSetupRouteImport } from './routes/api/setup'
+import { Route as ApiUploadRouteImport } from './routes/api/upload'
+import { Route as ApiVersionRouteImport } from './routes/api/version'
 import { Route as ApiAssetsIdRouteImport } from './routes/api/assets.$id'
+import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
+import { Route as ApiCaptionsIdRouteImport } from './routes/api/captions.$id'
+import { Route as ApiCommentsIdRouteImport } from './routes/api/comments.$id'
+import { Route as ApiImageIdRouteImport } from './routes/api/image.$id'
+import { Route as ApiLikesIdRouteImport } from './routes/api/likes.$id'
+import { Route as ApiMediaIdRouteImport } from './routes/api/media.$id'
+import { Route as ApiPosterIdRouteImport } from './routes/api/poster.$id'
+import { Route as ApiStoryboardVttIdRouteImport } from './routes/api/storyboard-vtt.$id'
+import { Route as ApiStoryboardIdRouteImport } from './routes/api/storyboard.$id'
+import { Route as ApiUploadIdRouteImport } from './routes/api/upload.$id'
+import { Route as ApiViewIdRouteImport } from './routes/api/view.$id'
 import { Route as ApiAuthCallbackProviderRouteImport } from './routes/api/auth/callback.$provider'
 
-const LibraryRoute = LibraryRouteImport.update({
-  id: '/library',
-  path: '/library',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IdRoute = IdRouteImport.update({
@@ -43,29 +43,9 @@ const IdRoute = IdRouteImport.update({
   path: '/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiVersionRoute = ApiVersionRouteImport.update({
-  id: '/api/version',
-  path: '/api/version',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiUploadRoute = ApiUploadRouteImport.update({
-  id: '/api/upload',
-  path: '/api/upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSetupRoute = ApiSetupRouteImport.update({
-  id: '/api/setup',
-  path: '/api/setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRegisterRoute = ApiRegisterRouteImport.update({
-  id: '/api/register',
-  path: '/api/register',
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPingRoute = ApiPingRouteImport.update({
@@ -73,64 +53,29 @@ const ApiPingRoute = ApiPingRouteImport.update({
   path: '/api/ping',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiViewIdRoute = ApiViewIdRouteImport.update({
-  id: '/api/view/$id',
-  path: '/api/view/$id',
+const ApiRegisterRoute = ApiRegisterRouteImport.update({
+  id: '/api/register',
+  path: '/api/register',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiUploadIdRoute = ApiUploadIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiUploadRoute,
-} as any)
-const ApiStoryboardIdRoute = ApiStoryboardIdRouteImport.update({
-  id: '/api/storyboard/$id',
-  path: '/api/storyboard/$id',
+const ApiSetupRoute = ApiSetupRouteImport.update({
+  id: '/api/setup',
+  path: '/api/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStoryboardVttIdRoute = ApiStoryboardVttIdRouteImport.update({
-  id: '/api/storyboard-vtt/$id',
-  path: '/api/storyboard-vtt/$id',
+const ApiUploadRoute = ApiUploadRouteImport.update({
+  id: '/api/upload',
+  path: '/api/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPosterIdRoute = ApiPosterIdRouteImport.update({
-  id: '/api/poster/$id',
-  path: '/api/poster/$id',
+const ApiVersionRoute = ApiVersionRouteImport.update({
+  id: '/api/version',
+  path: '/api/version',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMediaIdRoute = ApiMediaIdRouteImport.update({
-  id: '/api/media/$id',
-  path: '/api/media/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiLikesIdRoute = ApiLikesIdRouteImport.update({
-  id: '/api/likes/$id',
-  path: '/api/likes/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiImageIdRoute = ApiImageIdRouteImport.update({
-  id: '/api/image/$id',
-  path: '/api/image/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiCommentsIdRoute = ApiCommentsIdRouteImport.update({
-  id: '/api/comments/$id',
-  path: '/api/comments/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiCaptionsIdRoute = ApiCaptionsIdRouteImport.update({
-  id: '/api/captions/$id',
-  path: '/api/captions/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
-  id: '/api/auth/me',
-  path: '/api/auth/me',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
-  id: '/api/auth/logout',
-  path: '/api/auth/logout',
+const ApiAssetsIdRoute = ApiAssetsIdRouteImport.update({
+  id: '/api/assets/$id',
+  path: '/api/assets/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
@@ -138,9 +83,64 @@ const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
   path: '/api/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAssetsIdRoute = ApiAssetsIdRouteImport.update({
-  id: '/api/assets/$id',
-  path: '/api/assets/$id',
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
+  id: '/api/auth/me',
+  path: '/api/auth/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCaptionsIdRoute = ApiCaptionsIdRouteImport.update({
+  id: '/api/captions/$id',
+  path: '/api/captions/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCommentsIdRoute = ApiCommentsIdRouteImport.update({
+  id: '/api/comments/$id',
+  path: '/api/comments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImageIdRoute = ApiImageIdRouteImport.update({
+  id: '/api/image/$id',
+  path: '/api/image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLikesIdRoute = ApiLikesIdRouteImport.update({
+  id: '/api/likes/$id',
+  path: '/api/likes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMediaIdRoute = ApiMediaIdRouteImport.update({
+  id: '/api/media/$id',
+  path: '/api/media/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPosterIdRoute = ApiPosterIdRouteImport.update({
+  id: '/api/poster/$id',
+  path: '/api/poster/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStoryboardVttIdRoute = ApiStoryboardVttIdRouteImport.update({
+  id: '/api/storyboard-vtt/$id',
+  path: '/api/storyboard-vtt/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStoryboardIdRoute = ApiStoryboardIdRouteImport.update({
+  id: '/api/storyboard/$id',
+  path: '/api/storyboard/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUploadIdRoute = ApiUploadIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiUploadRoute,
+} as any)
+const ApiViewIdRoute = ApiViewIdRouteImport.update({
+  id: '/api/view/$id',
+  path: '/api/view/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthCallbackProviderRoute = ApiAuthCallbackProviderRouteImport.update({
@@ -330,11 +330,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/library': {
-      id: '/library'
-      path: '/library'
-      fullPath: '/library'
-      preLoaderRoute: typeof LibraryRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$id': {
@@ -344,39 +344,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/version': {
-      id: '/api/version'
-      path: '/api/version'
-      fullPath: '/api/version'
-      preLoaderRoute: typeof ApiVersionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/upload': {
-      id: '/api/upload'
-      path: '/api/upload'
-      fullPath: '/api/upload'
-      preLoaderRoute: typeof ApiUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/setup': {
-      id: '/api/setup'
-      path: '/api/setup'
-      fullPath: '/api/setup'
-      preLoaderRoute: typeof ApiSetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/register': {
-      id: '/api/register'
-      path: '/api/register'
-      fullPath: '/api/register'
-      preLoaderRoute: typeof ApiRegisterRouteImport
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ping': {
@@ -386,88 +358,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/view/$id': {
-      id: '/api/view/$id'
-      path: '/api/view/$id'
-      fullPath: '/api/view/$id'
-      preLoaderRoute: typeof ApiViewIdRouteImport
+    '/api/register': {
+      id: '/api/register'
+      path: '/api/register'
+      fullPath: '/api/register'
+      preLoaderRoute: typeof ApiRegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/upload/$id': {
-      id: '/api/upload/$id'
-      path: '/$id'
-      fullPath: '/api/upload/$id'
-      preLoaderRoute: typeof ApiUploadIdRouteImport
-      parentRoute: typeof ApiUploadRoute
-    }
-    '/api/storyboard/$id': {
-      id: '/api/storyboard/$id'
-      path: '/api/storyboard/$id'
-      fullPath: '/api/storyboard/$id'
-      preLoaderRoute: typeof ApiStoryboardIdRouteImport
+    '/api/setup': {
+      id: '/api/setup'
+      path: '/api/setup'
+      fullPath: '/api/setup'
+      preLoaderRoute: typeof ApiSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/storyboard-vtt/$id': {
-      id: '/api/storyboard-vtt/$id'
-      path: '/api/storyboard-vtt/$id'
-      fullPath: '/api/storyboard-vtt/$id'
-      preLoaderRoute: typeof ApiStoryboardVttIdRouteImport
+    '/api/upload': {
+      id: '/api/upload'
+      path: '/api/upload'
+      fullPath: '/api/upload'
+      preLoaderRoute: typeof ApiUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/poster/$id': {
-      id: '/api/poster/$id'
-      path: '/api/poster/$id'
-      fullPath: '/api/poster/$id'
-      preLoaderRoute: typeof ApiPosterIdRouteImport
+    '/api/version': {
+      id: '/api/version'
+      path: '/api/version'
+      fullPath: '/api/version'
+      preLoaderRoute: typeof ApiVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/media/$id': {
-      id: '/api/media/$id'
-      path: '/api/media/$id'
-      fullPath: '/api/media/$id'
-      preLoaderRoute: typeof ApiMediaIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/likes/$id': {
-      id: '/api/likes/$id'
-      path: '/api/likes/$id'
-      fullPath: '/api/likes/$id'
-      preLoaderRoute: typeof ApiLikesIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/image/$id': {
-      id: '/api/image/$id'
-      path: '/api/image/$id'
-      fullPath: '/api/image/$id'
-      preLoaderRoute: typeof ApiImageIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/comments/$id': {
-      id: '/api/comments/$id'
-      path: '/api/comments/$id'
-      fullPath: '/api/comments/$id'
-      preLoaderRoute: typeof ApiCommentsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/captions/$id': {
-      id: '/api/captions/$id'
-      path: '/api/captions/$id'
-      fullPath: '/api/captions/$id'
-      preLoaderRoute: typeof ApiCaptionsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/me': {
-      id: '/api/auth/me'
-      path: '/api/auth/me'
-      fullPath: '/api/auth/me'
-      preLoaderRoute: typeof ApiAuthMeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/logout': {
-      id: '/api/auth/logout'
-      path: '/api/auth/logout'
-      fullPath: '/api/auth/logout'
-      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+    '/api/assets/$id': {
+      id: '/api/assets/$id'
+      path: '/api/assets/$id'
+      fullPath: '/api/assets/$id'
+      preLoaderRoute: typeof ApiAssetsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/login': {
@@ -477,11 +400,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/assets/$id': {
-      id: '/api/assets/$id'
-      path: '/api/assets/$id'
-      fullPath: '/api/assets/$id'
-      preLoaderRoute: typeof ApiAssetsIdRouteImport
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/me': {
+      id: '/api/auth/me'
+      path: '/api/auth/me'
+      fullPath: '/api/auth/me'
+      preLoaderRoute: typeof ApiAuthMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/captions/$id': {
+      id: '/api/captions/$id'
+      path: '/api/captions/$id'
+      fullPath: '/api/captions/$id'
+      preLoaderRoute: typeof ApiCaptionsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/comments/$id': {
+      id: '/api/comments/$id'
+      path: '/api/comments/$id'
+      fullPath: '/api/comments/$id'
+      preLoaderRoute: typeof ApiCommentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/image/$id': {
+      id: '/api/image/$id'
+      path: '/api/image/$id'
+      fullPath: '/api/image/$id'
+      preLoaderRoute: typeof ApiImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/likes/$id': {
+      id: '/api/likes/$id'
+      path: '/api/likes/$id'
+      fullPath: '/api/likes/$id'
+      preLoaderRoute: typeof ApiLikesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/media/$id': {
+      id: '/api/media/$id'
+      path: '/api/media/$id'
+      fullPath: '/api/media/$id'
+      preLoaderRoute: typeof ApiMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/poster/$id': {
+      id: '/api/poster/$id'
+      path: '/api/poster/$id'
+      fullPath: '/api/poster/$id'
+      preLoaderRoute: typeof ApiPosterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storyboard-vtt/$id': {
+      id: '/api/storyboard-vtt/$id'
+      path: '/api/storyboard-vtt/$id'
+      fullPath: '/api/storyboard-vtt/$id'
+      preLoaderRoute: typeof ApiStoryboardVttIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storyboard/$id': {
+      id: '/api/storyboard/$id'
+      path: '/api/storyboard/$id'
+      fullPath: '/api/storyboard/$id'
+      preLoaderRoute: typeof ApiStoryboardIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/upload/$id': {
+      id: '/api/upload/$id'
+      path: '/$id'
+      fullPath: '/api/upload/$id'
+      preLoaderRoute: typeof ApiUploadIdRouteImport
+      parentRoute: typeof ApiUploadRoute
+    }
+    '/api/view/$id': {
+      id: '/api/view/$id'
+      path: '/api/view/$id'
+      fullPath: '/api/view/$id'
+      preLoaderRoute: typeof ApiViewIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/callback/$provider': {
