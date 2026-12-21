@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { clearSessionCookie } from "@/lib/auth.server";
+import { createFileRoute } from "@tanstack/react-router"
+import { clearSessionCookie } from "@/lib/auth.server"
 
 export const Route = createFileRoute("/api/auth/logout")({
   server: {
@@ -11,4 +11,4 @@ export const Route = createFileRoute("/api/auth/logout")({
         ),
     },
   },
-});
+})

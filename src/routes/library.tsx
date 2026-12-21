@@ -1,36 +1,36 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react"
+import { createFileRoute } from "@tanstack/react-router"
 import {
   ArrowSquareOut,
   FolderSimple,
   Images,
   UploadSimple,
   X,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react"
 import {
   LIBRARY_IMAGE_TYPES,
   MAX_LIBRARY_UPLOAD_BYTES,
-} from "@/lib/library-upload-config";
+} from "@/lib/library-upload-config"
 
-type NamedItem = { id: string; name: string; count: number };
-type AssignedItem = Pick<NamedItem, "id" | "name">;
+type NamedItem = { id: string; name: string; count: number }
+type AssignedItem = Pick<NamedItem, "id" | "name">
 type Capture = {
-  id: string;
-  filename: string;
-  title: string | null;
-  contentType: string;
-  mediaType: string;
-  size: number;
-  createdAt: string;
-  posterKey: string | null;
-  tags: Array<AssignedItem>;
-  collections: Array<AssignedItem>;
-};
-type Metadata = { tags: Array<NamedItem>; collections: Array<NamedItem> };
-type CapturePage = { captures: Array<Capture>; nextCursor: string | null };
-type Kind = "tags" | "collections";
-type MobilePanel = "browse" | "details" | null;
-const IMAGE_TYPES = new Set<string>(LIBRARY_IMAGE_TYPES);
+  id: string
+  filename: string
+  title: string | null
+  contentType: string
+  mediaType: string
+  size: number
+  createdAt: string
+  posterKey: string | null
+  tags: Array<AssignedItem>
+  collections: Array<AssignedItem>
+}
+type Metadata = { tags: Array<NamedItem>; collections: Array<NamedItem> }
+type CapturePage = { captures: Array<Capture>; nextCursor: string | null }
+type Kind = "tags" | "collections"
+type MobilePanel = "browse" | "details" | null
+const IMAGE_TYPES = new Set<string>(LIBRARY_IMAGE_TYPES)
 
 export const Route = createFileRoute("/library")({
   head: () => ({
@@ -40,11 +40,11 @@ export const Route = createFileRoute("/library")({
     ],
   }),
   component: LibraryPage,
-});
+})
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, { credentials: "same-origin", ...init });
-  const body: unknown = await response.json().catch(() => null);
+  const response = await fetch(path, { credentials: "same-origin", ...init })
+  const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
     const message =
       typeof body === "object" &&
@@ -52,10 +52,10 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
       "error" in body &&
       typeof body.error === "string"
         ? body.error
-        : `Request failed (${response.status})`;
-    throw new Error(message);
+        : `Request failed (${response.status})`
+    throw new Error(message)
   }
-  return body as T;
+  return body as T
 }
 
 function jsonRequest(method: string, body: unknown): RequestInit {
@@ -63,7 +63,7 @@ function jsonRequest(method: string, body: unknown): RequestInit {
     method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-  };
+  }
 }
 
 function displayDate(value: string): string {
@@ -71,53 +71,53 @@ function displayDate(value: string): string {
     value.endsWith("Z") || value.includes("+")
       ? value
       : `${value.replace(" ", "T")}Z`,
-  );
+  )
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleDateString(undefined, {
         year: "numeric",
         month: "short",
         day: "numeric",
-      });
+      })
 }
 
 function LibraryPage() {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-  const [token, setToken] = useState("");
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null)
+  const [token, setToken] = useState("")
   const [metadata, setMetadata] = useState<Metadata>({
     tags: [],
     collections: [],
-  });
-  const [captures, setCaptures] = useState<Array<Capture>>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [mediaType, setMediaType] = useState("all");
-  const [tagId, setTagId] = useState("");
-  const [collectionId, setCollectionId] = useState("");
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [uploadStatus, setUploadStatus] = useState("");
-  const [uploadNotice, setUploadNotice] = useState("");
-  const [refreshRevision, setRefreshRevision] = useState(0);
-  const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
-  const [mobileKind, setMobileKind] = useState<Kind>("collections");
-  const [assignmentKind, setAssignmentKind] = useState<Kind>("collections");
-  const [compactLayout, setCompactLayout] = useState(false);
-  const captureRequest = useRef(0);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const browseDialog = useRef<HTMLDialogElement>(null);
-  const detailsDialog = useRef<HTMLDialogElement>(null);
+  })
+  const [captures, setCaptures] = useState<Array<Capture>>([])
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
+  const [debouncedQuery, setDebouncedQuery] = useState("")
+  const [mediaType, setMediaType] = useState("all")
+  const [tagId, setTagId] = useState("")
+  const [collectionId, setCollectionId] = useState("")
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const [uploadStatus, setUploadStatus] = useState("")
+  const [uploadNotice, setUploadNotice] = useState("")
+  const [refreshRevision, setRefreshRevision] = useState(0)
+  const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null)
+  const [mobileKind, setMobileKind] = useState<Kind>("collections")
+  const [assignmentKind, setAssignmentKind] = useState<Kind>("collections")
+  const [compactLayout, setCompactLayout] = useState(false)
+  const captureRequest = useRef(0)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const browseDialog = useRef<HTMLDialogElement>(null)
+  const detailsDialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 1279px)");
-    const update = () => setCompactLayout(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+    const media = window.matchMedia("(max-width: 1279px)")
+    const update = () => setCompactLayout(media.matches)
+    update()
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
+  }, [])
 
   useEffect(() => {
     const dialogs = [
@@ -129,130 +129,128 @@ function LibraryPage() {
         element: detailsDialog.current,
         open: compactLayout && mobilePanel === "details" && selectedId !== null,
       },
-    ];
+    ]
     for (const { element, open } of dialogs) {
-      if (!element) continue;
-      if (open && !element.open) element.showModal();
-      if (!open && element.open) element.close();
+      if (!element) continue
+      if (open && !element.open) element.showModal()
+      if (!open && element.open) element.close()
     }
-  }, [compactLayout, mobilePanel, selectedId]);
+  }, [compactLayout, mobilePanel, selectedId])
 
   useEffect(() => {
-    let mounted = true;
+    let mounted = true
     api<{ authenticated: boolean }>("/api/library/session")
       .then((result) => {
-        if (mounted) setAuthenticated(result.authenticated);
+        if (mounted) setAuthenticated(result.authenticated)
       })
       .catch(() => {
         if (mounted) {
-          setAuthenticated(false);
-          setError("Could not check your session.");
+          setAuthenticated(false)
+          setError("Could not check your session.")
         }
-      });
+      })
     return () => {
-      mounted = false;
-    };
-  }, []);
+      mounted = false
+    }
+  }, [])
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedQuery(query), 250);
-    return () => window.clearTimeout(timeout);
-  }, [query]);
+    const timeout = window.setTimeout(() => setDebouncedQuery(query), 250)
+    return () => window.clearTimeout(timeout)
+  }, [query])
 
   const refreshMetadata = useCallback(async () => {
-    setMetadata(await api<Metadata>("/api/library/metadata"));
-  }, []);
+    setMetadata(await api<Metadata>("/api/library/metadata"))
+  }, [])
 
   const loadCaptures = useCallback(
     async (cursor?: string) => {
-      const requestId = ++captureRequest.current;
-      setLoading(true);
+      const requestId = ++captureRequest.current
+      setLoading(true)
       try {
-        const params = new URLSearchParams();
-        if (debouncedQuery) params.set("q", debouncedQuery);
-        if (mediaType !== "all") params.set("type", mediaType);
-        if (tagId) params.set("tag", tagId);
-        if (collectionId) params.set("collection", collectionId);
-        if (cursor) params.set("cursor", cursor);
-        const result = await api<CapturePage>(
-          `/api/library/captures?${params}`,
-        );
-        if (requestId !== captureRequest.current) return;
+        const params = new URLSearchParams()
+        if (debouncedQuery) params.set("q", debouncedQuery)
+        if (mediaType !== "all") params.set("type", mediaType)
+        if (tagId) params.set("tag", tagId)
+        if (collectionId) params.set("collection", collectionId)
+        if (cursor) params.set("cursor", cursor)
+        const result = await api<CapturePage>(`/api/library/captures?${params}`)
+        if (requestId !== captureRequest.current) return
         setCaptures((old) =>
           cursor ? [...old, ...result.captures] : result.captures,
-        );
-        setNextCursor(result.nextCursor);
+        )
+        setNextCursor(result.nextCursor)
       } catch (cause) {
         if (requestId === captureRequest.current) {
           setError(
             cause instanceof Error ? cause.message : "Could not load captures.",
-          );
+          )
         }
       } finally {
-        if (requestId === captureRequest.current) setLoading(false);
+        if (requestId === captureRequest.current) setLoading(false)
       }
     },
     [debouncedQuery, mediaType, tagId, collectionId],
-  );
+  )
 
   useEffect(() => {
-    if (!authenticated) return;
+    if (!authenticated) return
     void refreshMetadata().catch(() =>
       setError("Could not load tags and collections."),
-    );
-  }, [authenticated, refreshMetadata]);
+    )
+  }, [authenticated, refreshMetadata])
 
   useEffect(() => {
-    if (!authenticated) return;
-    setCaptures([]);
-    setSelectedId(null);
-    void loadCaptures();
-  }, [authenticated, loadCaptures, refreshRevision]);
+    if (!authenticated) return
+    setCaptures([])
+    setSelectedId(null)
+    void loadCaptures()
+  }, [authenticated, loadCaptures, refreshRevision])
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
+    event.preventDefault()
+    setBusy(true)
+    setError("")
     try {
-      await api("/api/library/session", jsonRequest("POST", { token }));
-      setToken("");
-      setAuthenticated(true);
+      await api("/api/library/session", jsonRequest("POST", { token }))
+      setToken("")
+      setAuthenticated(true)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Sign in failed.");
+      setError(cause instanceof Error ? cause.message : "Sign in failed.")
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function logout() {
-    setBusy(true);
+    setBusy(true)
     try {
-      await api("/api/library/session", { method: "DELETE" });
-      setAuthenticated(false);
-      setCaptures([]);
-      setMetadata({ tags: [], collections: [] });
-      setSelectedId(null);
-      setError("");
+      await api("/api/library/session", { method: "DELETE" })
+      setAuthenticated(false)
+      setCaptures([])
+      setMetadata({ tags: [], collections: [] })
+      setSelectedId(null)
+      setError("")
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Sign out failed.");
+      setError(cause instanceof Error ? cause.message : "Sign out failed.")
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function createItem(kind: Kind, name: string) {
-    setBusy(true);
-    setError("");
+    setBusy(true)
+    setError("")
     try {
-      await api(`/api/library/${kind}`, jsonRequest("POST", { name }));
-      await refreshMetadata();
+      await api(`/api/library/${kind}`, jsonRequest("POST", { name }))
+      await refreshMetadata()
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not create item.",
-      );
-      throw cause;
+      )
+      throw cause
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
@@ -260,15 +258,15 @@ function LibraryPage() {
     const name = window.prompt(
       `Rename ${kind === "tags" ? "tag" : "collection"}`,
       item.name,
-    );
-    if (name === null || name.trim() === item.name) return;
-    setBusy(true);
-    setError("");
+    )
+    if (name === null || name.trim() === item.name) return
+    setBusy(true)
+    setError("")
     try {
       await api(
         `/api/library/${kind}/${item.id}`,
         jsonRequest("PATCH", { name }),
-      );
+      )
       setCaptures((old) =>
         old.map((capture) => ({
           ...capture,
@@ -278,14 +276,14 @@ function LibraryPage() {
               : assigned,
           ),
         })),
-      );
-      await refreshMetadata();
+      )
+      await refreshMetadata()
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not rename item.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
@@ -293,27 +291,27 @@ function LibraryPage() {
     if (
       !window.confirm(`Delete “${item.name}”? Captures will remain available.`)
     )
-      return;
-    setBusy(true);
-    setError("");
+      return
+    setBusy(true)
+    setError("")
     try {
-      await api(`/api/library/${kind}/${item.id}`, { method: "DELETE" });
+      await api(`/api/library/${kind}/${item.id}`, { method: "DELETE" })
       setCaptures((old) =>
         old.map((capture) => ({
           ...capture,
           [kind]: capture[kind].filter((assigned) => assigned.id !== item.id),
         })),
-      );
-      if (kind === "tags" && tagId === item.id) setTagId("");
+      )
+      if (kind === "tags" && tagId === item.id) setTagId("")
       if (kind === "collections" && collectionId === item.id)
-        setCollectionId("");
-      await refreshMetadata();
+        setCollectionId("")
+      await refreshMetadata()
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not delete item.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
@@ -322,36 +320,34 @@ function LibraryPage() {
     kind: Kind,
     item: NamedItem,
   ) {
-    const current = capture[kind];
+    const current = capture[kind]
     const nextIds = current.some((assigned) => assigned.id === item.id)
       ? current
           .filter((assigned) => assigned.id !== item.id)
           .map((assigned) => assigned.id)
-      : [...current.map((assigned) => assigned.id), item.id];
-    setBusy(true);
-    setError("");
+      : [...current.map((assigned) => assigned.id), item.id]
+    setBusy(true)
+    setError("")
     try {
       await api(
         `/api/library/captures/${capture.id}/${kind}`,
         jsonRequest("PUT", { ids: nextIds }),
-      );
+      )
       const next = nextIds.map((id) => {
-        const assigned = metadata[kind].find(
-          (candidate) => candidate.id === id,
-        );
+        const assigned = metadata[kind].find((candidate) => candidate.id === id)
         return {
           id,
           name:
             assigned?.name ??
             current.find((candidate) => candidate.id === id)?.name ??
             "",
-        };
-      });
+        }
+      })
       const removesActiveFilter =
         (kind === "tags" && tagId && !nextIds.includes(tagId)) ||
         (kind === "collections" &&
           collectionId &&
-          !nextIds.includes(collectionId));
+          !nextIds.includes(collectionId))
       setCaptures((old) =>
         old
           .filter(
@@ -363,97 +359,96 @@ function LibraryPage() {
               ? { ...itemInList, [kind]: next }
               : itemInList,
           ),
-      );
-      if (removesActiveFilter) setSelectedId(null);
-      await refreshMetadata();
+      )
+      if (removesActiveFilter) setSelectedId(null)
+      await refreshMetadata()
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not update capture.",
-      );
+      )
     } finally {
-      setBusy(false);
+      setBusy(false)
     }
   }
 
   async function uploadImages(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (files.length === 0) return;
-    setError("");
-    setUploadNotice("");
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ""
+    if (files.length === 0) return
+    setError("")
+    setUploadNotice("")
     if (files.length > 10) {
-      setError("Choose at most 10 images at a time.");
-      return;
+      setError("Choose at most 10 images at a time.")
+      return
     }
     const invalid = files.find(
       (file) =>
         !IMAGE_TYPES.has(file.type) ||
         file.size === 0 ||
         file.size > MAX_LIBRARY_UPLOAD_BYTES,
-    );
+    )
     if (invalid) {
       setError(
         `“${invalid.name}” must be a PNG, JPEG, WebP, GIF, or AVIF image no larger than 90 MB.`,
-      );
-      return;
+      )
+      return
     }
 
-    setBusy(true);
-    let uploaded = 0;
+    setBusy(true)
+    let uploaded = 0
     try {
       for (const [index, file] of files.entries()) {
         setUploadStatus(
           `Uploading ${index + 1} of ${files.length}: ${file.name}`,
-        );
+        )
         const headers: Record<string, string> = {
           "content-type": file.type,
           "x-filename": encodeURIComponent(file.name),
           "x-upload-size": String(file.size),
-        };
-        if (tagId) headers["x-tag-id"] = tagId;
-        if (collectionId) headers["x-collection-id"] = collectionId;
+        }
+        if (tagId) headers["x-tag-id"] = tagId
+        if (collectionId) headers["x-collection-id"] = collectionId
         await api("/api/library/upload", {
           method: "PUT",
           headers,
           body: file,
-        });
-        uploaded += 1;
+        })
+        uploaded += 1
       }
       setUploadNotice(
         `${uploaded} ${uploaded === 1 ? "image" : "images"} uploaded. Anyone with a share link can view them.`,
-      );
+      )
     } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : "Upload failed.";
+      const reason = cause instanceof Error ? cause.message : "Upload failed."
       setError(
         uploaded
           ? `${uploaded} image(s) uploaded before the next upload failed: ${reason}`
           : reason,
-      );
+      )
     } finally {
-      setUploadStatus("");
+      setUploadStatus("")
       if (uploaded > 0) {
         await refreshMetadata().catch(() =>
           setError(
             "Images uploaded, but the tags and collections could not be refreshed.",
           ),
-        );
-        setQuery("");
-        setMediaType("all");
-        setRefreshRevision((value) => value + 1);
+        )
+        setQuery("")
+        setMediaType("all")
+        setRefreshRevision((value) => value + 1)
       }
-      setBusy(false);
+      setBusy(false)
     }
   }
 
-  const selected =
-    captures.find((capture) => capture.id === selectedId) ?? null;
+  const selected = captures.find((capture) => capture.id === selectedId) ?? null
 
   if (authenticated === null) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-neutral-50 text-neutral-600">
         Loading library…
       </main>
-    );
+    )
   }
 
   if (!authenticated) {
@@ -503,7 +498,7 @@ function LibraryPage() {
           )}
         </div>
       </main>
-    );
+    )
   }
 
   return (
@@ -539,8 +534,8 @@ function LibraryPage() {
             <button
               type="button"
               onClick={() => {
-                setCollectionId("");
-                setTagId("");
+                setCollectionId("")
+                setTagId("")
               }}
               className={`w-full rounded-lg px-3 py-2 text-left text-sm ${!collectionId && !tagId ? "bg-neutral-900 text-white" : "hover:bg-white"}`}
             >
@@ -554,8 +549,8 @@ function LibraryPage() {
             activeId={collectionId}
             disabled={busy}
             onSelect={(id) => {
-              setCollectionId(id);
-              setTagId("");
+              setCollectionId(id)
+              setTagId("")
             }}
             onCreate={createItem}
             onEdit={editItem}
@@ -568,8 +563,8 @@ function LibraryPage() {
             activeId={tagId}
             disabled={busy}
             onSelect={(id) => {
-              setTagId(id);
-              setCollectionId("");
+              setTagId(id)
+              setCollectionId("")
             }}
             onCreate={createItem}
             onEdit={editItem}
@@ -680,8 +675,8 @@ function LibraryPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedId(capture.id);
-                          if (compactLayout) setMobilePanel("details");
+                          setSelectedId(capture.id)
+                          if (compactLayout) setMobilePanel("details")
                         }}
                         aria-label={`Organize ${capture.title || capture.filename}`}
                         aria-pressed={selectedId === capture.id}
@@ -831,8 +826,8 @@ function LibraryPage() {
                 type="button"
                 aria-label="Dismiss message"
                 onClick={() => {
-                  setError("");
-                  setUploadNotice("");
+                  setError("")
+                  setUploadNotice("")
                 }}
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg"
               >
@@ -906,9 +901,9 @@ function LibraryPage() {
             <button
               type="button"
               onClick={() => {
-                setCollectionId("");
-                setTagId("");
-                setMobilePanel(null);
+                setCollectionId("")
+                setTagId("")
+                setMobilePanel(null)
               }}
               className={`min-h-11 w-full rounded-lg px-3 text-left text-sm ${!collectionId && !tagId ? "bg-neutral-900 text-white" : "bg-neutral-100 hover:bg-neutral-200"}`}
             >
@@ -948,9 +943,9 @@ function LibraryPage() {
               disabled={busy}
               mobile
               onSelect={(id) => {
-                setCollectionId(mobileKind === "collections" ? id : "");
-                setTagId(mobileKind === "tags" ? id : "");
-                setMobilePanel(null);
+                setCollectionId(mobileKind === "collections" ? id : "")
+                setTagId(mobileKind === "tags" ? id : "")
+                setMobilePanel(null)
               }}
               onCreate={createItem}
               onEdit={editItem}
@@ -1041,8 +1036,8 @@ function LibraryPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setMobileKind(assignmentKind);
-                  setMobilePanel("browse");
+                  setMobileKind(assignmentKind)
+                  setMobilePanel("browse")
                 }}
                 className="min-h-11 w-full rounded-lg text-sm font-medium text-neutral-700 underline underline-offset-4"
               >
@@ -1053,7 +1048,7 @@ function LibraryPage() {
         )}
       </dialog>
     </main>
-  );
+  )
 }
 
 function ClassificationSection({
@@ -1068,24 +1063,24 @@ function ClassificationSection({
   onDelete,
   mobile = false,
 }: {
-  title: string;
-  kind: Kind;
-  items: Array<NamedItem>;
-  activeId: string;
-  disabled: boolean;
-  onSelect: (id: string) => void;
-  onCreate: (kind: Kind, name: string) => Promise<void>;
-  onEdit: (kind: Kind, item: NamedItem) => Promise<void>;
-  onDelete: (kind: Kind, item: NamedItem) => Promise<void>;
-  mobile?: boolean;
+  title: string
+  kind: Kind
+  items: Array<NamedItem>
+  activeId: string
+  disabled: boolean
+  onSelect: (id: string) => void
+  onCreate: (kind: Kind, name: string) => Promise<void>
+  onEdit: (kind: Kind, item: NamedItem) => Promise<void>
+  onDelete: (kind: Kind, item: NamedItem) => Promise<void>
+  mobile?: boolean
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState("")
   async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!name.trim()) return;
+    event.preventDefault()
+    if (!name.trim()) return
     try {
-      await onCreate(kind, name);
-      setName("");
+      await onCreate(kind, name)
+      setName("")
     } catch {
       /* Parent displays the error. */
     }
@@ -1158,7 +1153,7 @@ function ClassificationSection({
         </button>
       </form>
     </section>
-  );
+  )
 }
 
 function AssignmentSection({
@@ -1169,13 +1164,13 @@ function AssignmentSection({
   onToggle,
   mobile = false,
 }: {
-  title: string;
-  kind: Kind;
-  items: Array<NamedItem>;
-  assigned: Array<AssignedItem>;
-  disabled: boolean;
-  onToggle: (item: NamedItem) => void;
-  mobile?: boolean;
+  title: string
+  kind: Kind
+  items: Array<NamedItem>
+  assigned: Array<AssignedItem>
+  disabled: boolean
+  onToggle: (item: NamedItem) => void
+  mobile?: boolean
 }) {
   return (
     <section
@@ -1212,5 +1207,5 @@ function AssignmentSection({
         </div>
       )}
     </section>
-  );
+  )
 }

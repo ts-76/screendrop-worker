@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql } from "drizzle-orm"
 import {
   index,
   integer,
@@ -6,7 +6,7 @@ import {
   real,
   sqliteTable,
   text,
-} from "drizzle-orm/sqlite-core";
+} from "drizzle-orm/sqlite-core"
 
 export const uploads = sqliteTable(
   "uploads",
@@ -43,7 +43,7 @@ export const uploads = sqliteTable(
       .default(true),
   },
   (table) => [index("idx_uploads_created_at").on(table.createdAt)],
-);
+)
 
 export const comments = sqliteTable(
   "comments",
@@ -67,7 +67,7 @@ export const comments = sqliteTable(
       .default(sql`(datetime('now'))`),
   },
   (table) => [index("idx_comments_upload_id").on(table.uploadId)],
-);
+)
 
 export const likes = sqliteTable(
   "likes",
@@ -81,7 +81,7 @@ export const likes = sqliteTable(
       .default(sql`(datetime('now'))`),
   },
   (table) => [primaryKey({ columns: [table.uploadId, table.viewerId] })],
-);
+)
 
 export const viewEvents = sqliteTable(
   "view_events",
@@ -100,14 +100,16 @@ export const viewEvents = sqliteTable(
       .default(sql`(datetime('now'))`),
   },
   (table) => [index("idx_view_events_upload_id").on(table.uploadId)],
-);
+)
 
 export const tags = sqliteTable("tags", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   nameKey: text("name_key").notNull().unique(),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
-});
+  createdAt: text("created_at")
+    .notNull()
+    .default(sql`(datetime('now'))`),
+})
 
 export const uploadTags = sqliteTable(
   "upload_tags",
@@ -119,14 +121,16 @@ export const uploadTags = sqliteTable(
     primaryKey({ columns: [table.uploadId, table.tagId] }),
     index("idx_upload_tags_tag_id").on(table.tagId, table.uploadId),
   ],
-);
+)
 
 export const collections = sqliteTable("collections", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   nameKey: text("name_key").notNull().unique(),
-  createdAt: text("created_at").notNull().default(sql`(datetime('now'))`),
-});
+  createdAt: text("created_at")
+    .notNull()
+    .default(sql`(datetime('now'))`),
+})
 
 export const collectionUploads = sqliteTable(
   "collection_uploads",
@@ -136,13 +140,16 @@ export const collectionUploads = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.collectionId, table.uploadId] }),
-    index("idx_collection_uploads_upload_id").on(table.uploadId, table.collectionId),
+    index("idx_collection_uploads_upload_id").on(
+      table.uploadId,
+      table.collectionId,
+    ),
   ],
-);
+)
 
-export type Upload = typeof uploads.$inferSelect;
-export type NewUpload = typeof uploads.$inferInsert;
-export type Comment = typeof comments.$inferSelect;
-export type NewComment = typeof comments.$inferInsert;
-export type Like = typeof likes.$inferSelect;
-export type ViewEvent = typeof viewEvents.$inferSelect;
+export type Upload = typeof uploads.$inferSelect
+export type NewUpload = typeof uploads.$inferInsert
+export type Comment = typeof comments.$inferSelect
+export type NewComment = typeof comments.$inferInsert
+export type Like = typeof likes.$inferSelect
+export type ViewEvent = typeof viewEvents.$inferSelect

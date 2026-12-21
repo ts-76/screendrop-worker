@@ -17,7 +17,7 @@ async function loadAccessModule() {
     platform: "neutral",
   })
   return import(
-    `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`,
+    `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`
   )
 }
 

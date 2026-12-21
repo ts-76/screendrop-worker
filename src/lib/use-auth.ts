@@ -1,17 +1,17 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState } from "react"
 
-export type AuthProvider = "github" | "google";
+export type AuthProvider = "github" | "google"
 
 export interface AuthUser {
-  id: string;
-  name: string;
-  avatar: string;
+  id: string
+  name: string
+  avatar: string
 }
 
 export interface AuthState {
-  authEnabled: boolean;
-  providers: Array<AuthProvider>;
-  user: AuthUser | null;
+  authEnabled: boolean
+  providers: Array<AuthProvider>
+  user: AuthUser | null
 }
 
 /**
@@ -22,16 +22,16 @@ export interface AuthState {
  * already correct.
  */
 export function useAuth(initialAuth: AuthState) {
-  const [auth, setAuth] = useState<AuthState>(initialAuth);
+  const [auth, setAuth] = useState<AuthState>(initialAuth)
 
   const signOut = useCallback(async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      setAuth((prev) => ({ ...prev, user: null }));
+      await fetch("/api/auth/logout", { method: "POST" })
+      setAuth((prev) => ({ ...prev, user: null }))
     } catch {
       // silently fail
     }
-  }, []);
+  }, [])
 
-  return { auth, signOut };
+  return { auth, signOut }
 }

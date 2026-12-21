@@ -1,16 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { optionsResponse, withCors } from "@/lib/api.server";
-import { publicCacheHeaders } from "@/lib/media-response.server";
-import { parseStoryboardMeta, storyboardToVtt } from "@/lib/storyboard";
-import { getUploadById } from "@/lib/uploads.server";
+import { createFileRoute } from "@tanstack/react-router"
+import { optionsResponse, withCors } from "@/lib/api.server"
+import { publicCacheHeaders } from "@/lib/media-response.server"
+import { parseStoryboardMeta, storyboardToVtt } from "@/lib/storyboard"
+import { getUploadById } from "@/lib/uploads.server"
 
 function headResponse(response: Response, head: boolean): Response {
-  if (!head) return response;
+  if (!head) return response
   return new Response(null, {
     status: response.status,
     statusText: response.statusText,
     headers: response.headers,
-  });
+  })
 }
 
 async function serveStoryboardVtt(
@@ -18,27 +18,27 @@ async function serveStoryboardVtt(
   origin: string,
   head: boolean,
 ): Promise<Response> {
-  const finish = (response: Response) => headResponse(withCors(response), head);
-  const upload = await getUploadById(id);
+  const finish = (response: Response) => headResponse(withCors(response), head)
+  const upload = await getUploadById(id)
   if (!upload?.storyboardKey || !upload.storyboardMeta)
-    return finish(new Response("Not found", { status: 404 }));
+    return finish(new Response("Not found", { status: 404 }))
 
-  let meta = null;
+  let meta = null
   try {
-    meta = parseStoryboardMeta(JSON.parse(upload.storyboardMeta));
+    meta = parseStoryboardMeta(JSON.parse(upload.storyboardMeta))
   } catch {
-    meta = null;
+    meta = null
   }
-  if (!meta) return finish(new Response("Not found", { status: 404 }));
+  if (!meta) return finish(new Response("Not found", { status: 404 }))
 
-  const spriteUrl = `${origin}/api/storyboard/${upload.id}`;
-  const headers = new Headers({ "content-type": "text/vtt; charset=utf-8" });
-  publicCacheHeaders(headers);
+  const spriteUrl = `${origin}/api/storyboard/${upload.id}`
+  const headers = new Headers({ "content-type": "text/vtt; charset=utf-8" })
+  publicCacheHeaders(headers)
   return finish(
     new Response(storyboardToVtt(meta, spriteUrl, upload.duration), {
       headers,
     }),
-  );
+  )
 }
 
 /**
@@ -55,4 +55,4 @@ export const Route = createFileRoute("/api/storyboard-vtt/$id")({
       OPTIONS: () => optionsResponse(),
     },
   },
-});
+})

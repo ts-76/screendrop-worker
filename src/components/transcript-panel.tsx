@@ -1,20 +1,20 @@
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Transcript } from "@/lib/transcript";
-import type { StoryboardMeta } from "@/lib/storyboard";
-import { formatDuration } from "@/lib/format";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { Transcript } from "@/lib/transcript"
+import type { StoryboardMeta } from "@/lib/storyboard"
+import { formatDuration } from "@/lib/format"
 
 interface TranscriptPanelProps {
-  transcript: Transcript;
-  currentTime: number;
-  onSeek: (time: number) => void;
+  transcript: Transcript
+  currentTime: number
+  onSeek: (time: number) => void
   /** Scrub sprite sheet; enables frame previews on timestamp hover. */
-  storyboard?: { url: string; meta: StoryboardMeta } | null;
-  className?: string;
-  style?: React.CSSProperties;
+  storyboard?: { url: string; meta: StoryboardMeta } | null
+  className?: string
+  style?: React.CSSProperties
 }
 
-const PREVIEW_WIDTH = 176;
+const PREVIEW_WIDTH = 176
 
 /**
  * The sprite tile for a video time, scaled to the preview width, as CSS
@@ -25,11 +25,11 @@ function storyboardTileStyle(
   meta: StoryboardMeta,
   time: number,
 ): React.CSSProperties {
-  const index = Math.min(Math.floor(time / meta.interval), meta.count - 1);
-  const column = index % meta.columns;
-  const row = Math.floor(index / meta.columns);
-  const rows = Math.ceil(meta.count / meta.columns);
-  const scale = PREVIEW_WIDTH / meta.tileWidth;
+  const index = Math.min(Math.floor(time / meta.interval), meta.count - 1)
+  const column = index % meta.columns
+  const row = Math.floor(index / meta.columns)
+  const rows = Math.ceil(meta.count / meta.columns)
+  const scale = PREVIEW_WIDTH / meta.tileWidth
 
   return {
     width: PREVIEW_WIDTH,
@@ -37,7 +37,7 @@ function storyboardTileStyle(
     backgroundImage: `url(${url})`,
     backgroundSize: `${meta.columns * meta.tileWidth * scale}px ${rows * meta.tileHeight * scale}px`,
     backgroundPosition: `-${column * meta.tileWidth * scale}px -${row * meta.tileHeight * scale}px`,
-  };
+  }
 }
 
 /**
@@ -54,68 +54,68 @@ export function TranscriptPanel({
   className,
   style,
 }: TranscriptPanelProps) {
-  const segments = transcript.cues;
-  const [searchQuery, setSearchQuery] = useState("");
+  const segments = transcript.cues
+  const [searchQuery, setSearchQuery] = useState("")
   // Frame preview following the hovered timestamp: one element whose
   // `top` transitions, so it glides between rows. It stays mounted with
   // `previewOpen` false while closing so the exit animation can play.
   const [preview, setPreview] = useState<{ time: number; top: number } | null>(
     null,
-  );
-  const [previewOpen, setPreviewOpen] = useState(false);
+  )
+  const [previewOpen, setPreviewOpen] = useState(false)
   // Whether there's more to scroll below the fold, to show the bottom
   // fade only when it's telling the truth.
-  const [canScrollDown, setCanScrollDown] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const activeSegmentRef = useRef<HTMLDivElement>(null);
-  const userScrollingRef = useRef(false);
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [canScrollDown, setCanScrollDown] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const activeSegmentRef = useRef<HTMLDivElement>(null)
+  const userScrollingRef = useRef(false)
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const updateScrollFade = useCallback(() => {
-    const container = scrollContainerRef.current;
-    if (!container) return;
+    const container = scrollContainerRef.current
+    if (!container) return
     const remaining =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-    setCanScrollDown(remaining > 4);
-  }, []);
+      container.scrollHeight - container.scrollTop - container.clientHeight
+    setCanScrollDown(remaining > 4)
+  }, [])
 
   const handleTimestampEnter = useCallback(
     (time: number, event: React.MouseEvent<HTMLElement>) => {
-      if (!storyboard || !rootRef.current) return;
-      const rowRect = event.currentTarget.getBoundingClientRect();
-      const rootRect = rootRef.current.getBoundingClientRect();
+      if (!storyboard || !rootRef.current) return
+      const rowRect = event.currentTarget.getBoundingClientRect()
+      const rootRect = rootRef.current.getBoundingClientRect()
       setPreview({
         time,
         top: rowRect.top - rootRect.top + rowRect.height / 2,
-      });
+      })
       // Double rAF: a freshly mounted popover paints in its closed state
       // first, so the open transition actually plays on entry.
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => setPreviewOpen(true));
-      });
+        requestAnimationFrame(() => setPreviewOpen(true))
+      })
     },
     [storyboard],
-  );
+  )
 
   // Find the active segment based on current playback time
   const activeIndex = segments.findIndex(
     (segment, i) =>
       currentTime >= segment.start &&
       (i === segments.length - 1 || currentTime < segments[i + 1].start),
-  );
+  )
 
   // Filter segments by search query
   const filteredSegments = searchQuery
     ? segments.filter((segment) =>
         segment.text.toLowerCase().includes(searchQuery.toLowerCase()),
       )
-    : segments;
+    : segments
 
   // Auto-scroll to active segment
   useEffect(() => {
-    const container = scrollContainerRef.current;
-    const activeSegment = activeSegmentRef.current;
+    const container = scrollContainerRef.current
+    const activeSegment = activeSegmentRef.current
 
     if (
       searchQuery ||
@@ -123,50 +123,50 @@ export function TranscriptPanel({
       !activeSegment ||
       userScrollingRef.current
     ) {
-      return;
+      return
     }
 
-    const containerRect = container.getBoundingClientRect();
-    const activeRect = activeSegment.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect()
+    const activeRect = activeSegment.getBoundingClientRect()
     const targetTop =
       container.scrollTop +
       (activeRect.top - containerRect.top) -
       container.clientHeight / 2 +
-      activeSegment.clientHeight / 2;
+      activeSegment.clientHeight / 2
 
     container.scrollTo({
       top: Math.max(0, targetTop),
       behavior: "smooth",
-    });
-  }, [activeIndex, searchQuery]);
+    })
+  }, [activeIndex, searchQuery])
 
   // Detect user scrolling to pause auto-scroll
   const handleScroll = useCallback(() => {
-    userScrollingRef.current = true;
-    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    userScrollingRef.current = true
+    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current)
     scrollTimeoutRef.current = setTimeout(() => {
-      userScrollingRef.current = false;
-    }, 2000);
-    updateScrollFade();
-  }, [updateScrollFade]);
+      userScrollingRef.current = false
+    }, 2000)
+    updateScrollFade()
+  }, [updateScrollFade])
 
   // Recompute the bottom fade whenever the content or the container's
   // own size changes (search filtering, panel resize, initial mount).
   useEffect(() => {
-    updateScrollFade();
-    const container = scrollContainerRef.current;
-    if (!container) return;
-    const observer = new ResizeObserver(updateScrollFade);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [updateScrollFade, filteredSegments.length]);
+    updateScrollFade()
+    const container = scrollContainerRef.current
+    if (!container) return
+    const observer = new ResizeObserver(updateScrollFade)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [updateScrollFade, filteredSegments.length])
 
   // Highlight search matches in text
   const highlightText = (text: string, query: string) => {
-    if (!query) return text;
+    if (!query) return text
     const parts = text.split(
       new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"),
-    );
+    )
     return parts.map((part, i) =>
       part.toLowerCase() === query.toLowerCase() ? (
         <mark key={i} className="rounded-xs bg-amber-100 text-amber-800">
@@ -175,11 +175,11 @@ export function TranscriptPanel({
       ) : (
         part
       ),
-    );
-  };
+    )
+  }
 
   if (!segments.length) {
-    return null;
+    return null
   }
 
   return (
@@ -263,8 +263,8 @@ export function TranscriptPanel({
           {filteredSegments.map((segment, index) => {
             const originalIndex = searchQuery
               ? segments.indexOf(segment)
-              : index;
-            const isActive = originalIndex === activeIndex;
+              : index
+            const isActive = originalIndex === activeIndex
 
             return (
               <div
@@ -290,7 +290,7 @@ export function TranscriptPanel({
                   {highlightText(segment.text, searchQuery)}
                 </p>
               </div>
-            );
+            )
           })}
         </div>
 
@@ -304,5 +304,5 @@ export function TranscriptPanel({
         />
       </div>
     </div>
-  );
+  )
 }

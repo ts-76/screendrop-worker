@@ -1,5 +1,5 @@
-import { createRouter as createTanStackRouter } from "@tanstack/react-router";
-import { routeTree } from "./routeTree.gen";
+import { createRouter as createTanStackRouter } from "@tanstack/react-router"
+import { routeTree } from "./routeTree.gen"
 
 export function getRouter() {
   return createTanStackRouter({
@@ -7,17 +7,17 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
-  });
+  })
 }
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>;
+    router: ReturnType<typeof getRouter>
     server: {
       requestContext: {
-        env: Env;
-        ctx: ExecutionContext;
-      };
-    };
+        env: Env
+        ctx: ExecutionContext
+      }
+    }
   }
 }

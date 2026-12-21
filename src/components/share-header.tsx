@@ -1,5 +1,5 @@
-import { DropdownMenu } from "@cloudflare/kumo";
-import type { AuthUser } from "@/lib/use-auth";
+import { DropdownMenu } from "@cloudflare/kumo"
+import type { AuthUser } from "@/lib/use-auth"
 
 /** Sticky top bar shared by the video and screenshot share pages: the
  *  Screendrop logo/home link, plus a sign-out menu when signed in. */
@@ -7,8 +7,8 @@ export function ShareHeader({
   user,
   onSignOut,
 }: {
-  user: AuthUser | null;
-  onSignOut: () => void;
+  user: AuthUser | null
+  onSignOut: () => void
 }) {
   return (
     <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4">
@@ -45,5 +45,5 @@ export function ShareHeader({
         </DropdownMenu>
       )}
     </header>
-  );
+  )
 }

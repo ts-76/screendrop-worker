@@ -1,18 +1,18 @@
-import { Button } from "@cloudflare/kumo/components/button";
-import { useEffect, useRef, useState } from "react";
-import type { AuthState } from "@/lib/use-auth";
-import { SignInPopover } from "@/components/sign-in-popover";
+import { Button } from "@cloudflare/kumo/components/button"
+import { useEffect, useRef, useState } from "react"
+import type { AuthState } from "@/lib/use-auth"
+import { SignInPopover } from "@/components/sign-in-popover"
 
 /** px the burst particles travel; matches the CSS animation scale. */
-const PARTICLE_DISTANCE = 20;
+const PARTICLE_DISTANCE = 20
 
 interface LikeButtonProps {
-  uploadId: string;
+  uploadId: string
   /** Shared auth state, resolved server-side. */
-  auth: AuthState;
+  auth: AuthState
   /** Server-rendered like total, so the count never flashes in. */
-  initialCount: number;
-  size?: "sm" | "base";
+  initialCount: number
+  size?: "sm" | "base"
 }
 
 /**
@@ -28,105 +28,105 @@ export function LikeButton({
   initialCount,
   size = "base",
 }: LikeButtonProps) {
-  const [liked, setLiked] = useState(false);
-  const [count, setCount] = useState(initialCount);
-  const [pending, setPending] = useState(false);
+  const [liked, setLiked] = useState(false)
+  const [count, setCount] = useState(initialCount)
+  const [pending, setPending] = useState(false)
   // Animation root: the span carrying data-liked/is-bursting, inside the
   // Kumo button so the CSS hooks don't depend on its class merging.
-  const rootRef = useRef<HTMLSpanElement>(null);
+  const rootRef = useRef<HTMLSpanElement>(null)
 
   // Whether this viewer already liked, per the session cookie.
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController()
     void (async () => {
       try {
         const res = await fetch(`/api/likes/${uploadId}`, {
           signal: controller.signal,
-        });
-        if (!res.ok) return;
+        })
+        if (!res.ok) return
         const data: { count: number; liked: boolean } = JSON.parse(
           await res.text(),
-        );
-        setCount(data.count);
-        setLiked(data.liked);
+        )
+        setCount(data.count)
+        setLiked(data.liked)
       } catch {
         // leave the server-rendered count
       }
-    })();
-    return () => controller.abort();
-  }, [uploadId]);
+    })()
+    return () => controller.abort()
+  }, [uploadId])
 
   const seedParticles = () => {
-    const dots = rootRef.current?.querySelectorAll(".t-like-particles i");
+    const dots = rootRef.current?.querySelectorAll(".t-like-particles i")
     dots?.forEach((dot, i) => {
-      const angle = (360 / dots.length) * i + (Math.random() * 2 - 1) * 16;
-      const magnitude = PARTICLE_DISTANCE * (0.68 + Math.random() * 0.5);
-      const radians = (angle * Math.PI) / 180;
-      const style = (dot as HTMLElement).style;
+      const angle = (360 / dots.length) * i + (Math.random() * 2 - 1) * 16
+      const magnitude = PARTICLE_DISTANCE * (0.68 + Math.random() * 0.5)
+      const radians = (angle * Math.PI) / 180
+      const style = (dot as HTMLElement).style
       style.setProperty(
         "--px",
         `${(Math.cos(radians) * magnitude).toFixed(2)}px`,
-      );
+      )
       style.setProperty(
         "--py",
         `${(Math.sin(radians) * magnitude).toFixed(2)}px`,
-      );
+      )
       style.setProperty(
         "--pdur",
         `calc(var(--like-particle-dur) * ${(0.78 + Math.random() * 0.44).toFixed(3)})`,
-      );
-      style.setProperty("--pdelay", `${Math.round(Math.random() * 70)}ms`);
+      )
+      style.setProperty("--pdelay", `${Math.round(Math.random() * 70)}ms`)
       style.setProperty(
         "--p-end-scale",
         (0.35 + Math.random() * 0.4).toFixed(2),
-      );
-      style.setProperty("--psize", (0.6 + Math.random() * 0.8).toFixed(2));
-    });
-  };
+      )
+      style.setProperty("--psize", (0.6 + Math.random() * 0.8).toFixed(2))
+    })
+  }
 
   const playBurst = () => {
-    const el = rootRef.current;
-    if (!el) return;
-    el.classList.remove("is-bursting");
-    seedParticles();
-    void el.offsetWidth; // reflow so the burst replays
-    el.classList.add("is-bursting");
-  };
+    const el = rootRef.current
+    if (!el) return
+    el.classList.remove("is-bursting")
+    seedParticles()
+    void el.offsetWidth // reflow so the burst replays
+    el.classList.add("is-bursting")
+  }
 
   const toggle = async () => {
-    if (pending) return;
-    const next = !liked;
-    setPending(true);
-    setLiked(next);
-    setCount((value) => Math.max(0, value + (next ? 1 : -1)));
-    if (next) playBurst();
-    else rootRef.current?.classList.remove("is-bursting");
+    if (pending) return
+    const next = !liked
+    setPending(true)
+    setLiked(next)
+    setCount((value) => Math.max(0, value + (next ? 1 : -1)))
+    if (next) playBurst()
+    else rootRef.current?.classList.remove("is-bursting")
 
     try {
       const res = await fetch(`/api/likes/${uploadId}`, {
         method: next ? "POST" : "DELETE",
         headers: { "Content-Type": "application/json" },
         body: "{}",
-      });
+      })
       if (res.ok) {
         const data: { count: number; liked: boolean } = JSON.parse(
           await res.text(),
-        );
-        setCount(data.count);
-        setLiked(data.liked);
+        )
+        setCount(data.count)
+        setLiked(data.liked)
       } else {
-        setLiked(!next);
-        setCount((value) => Math.max(0, value + (next ? -1 : 1)));
+        setLiked(!next)
+        setCount((value) => Math.max(0, value + (next ? -1 : 1)))
       }
     } catch {
-      setLiked(!next);
-      setCount((value) => Math.max(0, value + (next ? -1 : 1)));
+      setLiked(!next)
+      setCount((value) => Math.max(0, value + (next ? -1 : 1)))
     } finally {
-      setPending(false);
+      setPending(false)
     }
-  };
+  }
 
-  const signedOut = auth.authEnabled && auth.user === null;
+  const signedOut = auth.authEnabled && auth.user === null
   const button = (
     <Button
       variant="secondary"
@@ -167,7 +167,7 @@ export function LikeButton({
         <span className="tabular-nums">{count}</span>
       </span>
     </Button>
-  );
+  )
 
   // Signed out on an auth-enabled deployment: the button opens a
   // sign-in popover instead of liking.
@@ -178,8 +178,8 @@ export function LikeButton({
         title="Sign in to like"
         trigger={button}
       />
-    );
+    )
   }
 
-  return button;
+  return button
 }

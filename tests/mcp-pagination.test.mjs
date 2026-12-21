@@ -15,13 +15,10 @@ test("search cursor is a strict createdAt/id keyset", async () => {
     format: "esm",
     platform: "neutral",
   })
-  const {
-    decodeSearchCursor,
-    encodeSearchCursor,
-    isAfterSearchCursor,
-  } = await import(
-    `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`,
-  )
+  const { decodeSearchCursor, encodeSearchCursor, isAfterSearchCursor } =
+    await import(
+      `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`
+    )
   const cursor = { createdAt: "2026-09-20 10:00:00", id: "capture-b" }
   const encoded = encodeSearchCursor(cursor)
   assert.deepEqual(decodeSearchCursor(encoded), cursor)

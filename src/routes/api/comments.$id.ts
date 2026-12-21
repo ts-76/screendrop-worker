@@ -1,28 +1,28 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { and, asc, count, eq } from "drizzle-orm";
-import { z } from "zod";
-import type { SessionUser } from "@/lib/auth.server";
-import { db } from "@/db";
-import { comments } from "@/db/schema";
-import { json, optionsResponse } from "@/lib/api.server";
-import { getSessionUser } from "@/lib/auth.server";
-import { ensureSchema, getUploadById } from "@/lib/uploads.server";
+import { createFileRoute } from "@tanstack/react-router"
+import { and, asc, count, eq } from "drizzle-orm"
+import { z } from "zod"
+import type { SessionUser } from "@/lib/auth.server"
+import { db } from "@/db"
+import { comments } from "@/db/schema"
+import { json, optionsResponse } from "@/lib/api.server"
+import { getSessionUser } from "@/lib/auth.server"
+import { ensureSchema, getUploadById } from "@/lib/uploads.server"
 
-const MAX_COMMENTS_PER_UPLOAD = 500;
+const MAX_COMMENTS_PER_UPLOAD = 500
 
 const createSchema = z.object({
   text: z.string().trim().min(1).max(2000),
   timestamp: z.number().finite().nonnegative().nullable().optional(),
-});
+})
 
 const updateSchema = z.object({
   commentId: z.string().min(1).max(64),
   text: z.string().trim().min(1).max(2000),
-});
+})
 
 const deleteSchema = z.object({
   commentId: z.string().min(1).max(64),
-});
+})
 
 /**
  * Comments on a share, keyed by upload id. Identity always comes from the
@@ -35,44 +35,44 @@ export const Route = createFileRoute("/api/comments/$id")({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        await ensureSchema();
-        const upload = await getUploadById(params.id);
-        if (!upload) return json({ error: "Upload not found" }, 404);
+        await ensureSchema()
+        const upload = await getUploadById(params.id)
+        if (!upload) return json({ error: "Upload not found" }, 404)
         if (!upload.socialEnabled) {
-          return json({ error: "Comments are turned off for this upload" }, 403);
+          return json({ error: "Comments are turned off for this upload" }, 403)
         }
 
         const rows = await db.query.comments.findMany({
           where: eq(comments.uploadId, params.id),
           orderBy: asc(comments.createdAt),
-        });
-        return json({ comments: rows });
+        })
+        return json({ comments: rows })
       },
 
       POST: async ({ params, request }) => {
-        await ensureSchema();
-        const upload = await getUploadById(params.id);
-        if (!upload) return json({ error: "Upload not found" }, 404);
+        await ensureSchema()
+        const upload = await getUploadById(params.id)
+        if (!upload) return json({ error: "Upload not found" }, 404)
         if (!upload.socialEnabled) {
-          return json({ error: "Comments are turned off for this upload" }, 403);
+          return json({ error: "Comments are turned off for this upload" }, 403)
         }
 
-        const user = await getSessionUser(request);
-        if (!user) return json({ error: "Sign in to comment" }, 401);
+        const user = await getSessionUser(request)
+        if (!user) return json({ error: "Sign in to comment" }, 401)
 
         const parsed = createSchema.safeParse(
           await request.json().catch(() => null),
-        );
+        )
         if (!parsed.success) {
-          return json({ error: "Invalid comment" }, 400);
+          return json({ error: "Invalid comment" }, 400)
         }
 
         const [{ total }] = await db
           .select({ total: count() })
           .from(comments)
-          .where(eq(comments.uploadId, params.id));
+          .where(eq(comments.uploadId, params.id))
         if (total >= MAX_COMMENTS_PER_UPLOAD) {
-          return json({ error: "Comment limit reached" }, 429);
+          return json({ error: "Comment limit reached" }, 429)
         }
 
         const comment = {
@@ -83,25 +83,25 @@ export const Route = createFileRoute("/api/comments/$id")({
           authorAvatar: user.avatar,
           text: parsed.data.text,
           timestamp: parsed.data.timestamp ?? null,
-        };
-        await db.insert(comments).values(comment);
+        }
+        await db.insert(comments).values(comment)
         const stored = await db.query.comments.findFirst({
           where: eq(comments.id, comment.id),
-        });
-        return json({ comment: stored }, 201);
+        })
+        return json({ comment: stored }, 201)
       },
 
       PATCH: async ({ params, request }) => {
-        await ensureSchema();
+        await ensureSchema()
         const parsed = updateSchema.safeParse(
           await request.json().catch(() => null),
-        );
+        )
         if (!parsed.success) {
-          return json({ error: "Invalid edit" }, 400);
+          return json({ error: "Invalid edit" }, 400)
         }
 
-        const user = await getSessionUser(request);
-        if (!user) return json({ error: "Sign in to comment" }, 401);
+        const user = await getSessionUser(request)
+        if (!user) return json({ error: "Sign in to comment" }, 401)
 
         const result = await db
           .update(comments)
@@ -112,27 +112,27 @@ export const Route = createFileRoute("/api/comments/$id")({
               eq(comments.uploadId, params.id),
               eq(comments.viewerId, user.sub),
             ),
-          );
+          )
         if (result.meta.changes === 0) {
-          return json({ error: "Comment not found" }, 404);
+          return json({ error: "Comment not found" }, 404)
         }
         const stored = await db.query.comments.findFirst({
           where: eq(comments.id, parsed.data.commentId),
-        });
-        return json({ comment: stored });
+        })
+        return json({ comment: stored })
       },
 
       DELETE: async ({ params, request }) => {
-        await ensureSchema();
+        await ensureSchema()
         const parsed = deleteSchema.safeParse(
           await request.json().catch(() => null),
-        );
+        )
         if (!parsed.success) {
-          return json({ error: "Invalid delete" }, 400);
+          return json({ error: "Invalid delete" }, 400)
         }
 
-        const user: SessionUser | null = await getSessionUser(request);
-        if (!user) return json({ error: "Sign in to comment" }, 401);
+        const user: SessionUser | null = await getSessionUser(request)
+        if (!user) return json({ error: "Sign in to comment" }, 401)
 
         const result = await db
           .delete(comments)
@@ -142,14 +142,14 @@ export const Route = createFileRoute("/api/comments/$id")({
               eq(comments.uploadId, params.id),
               eq(comments.viewerId, user.sub),
             ),
-          );
+          )
         if (result.meta.changes === 0) {
-          return json({ error: "Comment not found" }, 404);
+          return json({ error: "Comment not found" }, 404)
         }
-        return json({ deleted: true });
+        return json({ deleted: true })
       },
 
       OPTIONS: () => optionsResponse(),
     },
   },
-});
+})

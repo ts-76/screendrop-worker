@@ -5,21 +5,21 @@ import {
   PencilSimpleIcon,
   TrashIcon,
   XIcon,
-} from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { Comment } from "@/db/schema";
-import type { AuthState } from "@/lib/use-auth";
-import { SignInPopover } from "@/components/sign-in-popover";
-import { formatDuration, formatTimeAgo } from "@/lib/format";
+} from "@phosphor-icons/react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { Comment } from "@/db/schema"
+import type { AuthState } from "@/lib/use-auth"
+import { SignInPopover } from "@/components/sign-in-popover"
+import { formatDuration, formatTimeAgo } from "@/lib/format"
 
 function Avatar({
   name,
   src,
   size = 32,
 }: {
-  name: string;
-  src?: string | null;
-  size?: number;
+  name: string
+  src?: string | null
+  size?: number
 }) {
   return (
     <img
@@ -31,18 +31,18 @@ function Avatar({
       className="shrink-0 rounded-full"
       style={{ width: size, height: size }}
     />
-  );
+  )
 }
 
 interface CommentsPanelProps {
-  uploadId: string;
+  uploadId: string
   /** Omit for media with no timeline (screenshots) — hides timestamp UI. */
-  currentTime?: number;
-  onSeek?: (time: number) => void;
+  currentTime?: number
+  onSeek?: (time: number) => void
   /** Shared auth state, resolved server-side. */
-  auth: AuthState;
-  className?: string;
-  style?: React.CSSProperties;
+  auth: AuthState
+  className?: string
+  style?: React.CSSProperties
 }
 
 /**
@@ -60,51 +60,51 @@ export function CommentsPanel({
   className,
   style,
 }: CommentsPanelProps) {
-  const [comments, setComments] = useState<Array<Comment>>([]);
-  const [loading, setLoading] = useState(true);
-  const [text, setText] = useState("");
-  const [attachTimestamp, setAttachTimestamp] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editText, setEditText] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  const editInputRef = useRef<HTMLInputElement>(null);
+  const [comments, setComments] = useState<Array<Comment>>([])
+  const [loading, setLoading] = useState(true)
+  const [text, setText] = useState("")
+  const [attachTimestamp, setAttachTimestamp] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editText, setEditText] = useState("")
+  const inputRef = useRef<HTMLInputElement>(null)
+  const editInputRef = useRef<HTMLInputElement>(null)
 
-  const user = auth.user;
-  const hasTimeline = typeof onSeek === "function";
+  const user = auth.user
+  const hasTimeline = typeof onSeek === "function"
 
   // Fetch comments
   const fetchComments = useCallback(async () => {
     try {
-      const res = await fetch(`/api/comments/${uploadId}`);
+      const res = await fetch(`/api/comments/${uploadId}`)
       if (res.ok) {
-        const data: { comments: Array<Comment> } = JSON.parse(await res.text());
-        setComments(data.comments);
+        const data: { comments: Array<Comment> } = JSON.parse(await res.text())
+        setComments(data.comments)
       }
     } catch {
       // silently fail
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [uploadId]);
+  }, [uploadId])
 
   useEffect(() => {
-    void fetchComments();
-  }, [fetchComments]);
+    void fetchComments()
+  }, [fetchComments])
 
   // Focus edit input when editing starts
   useEffect(() => {
     if (editingId && editInputRef.current) {
-      editInputRef.current.focus();
+      editInputRef.current.focus()
     }
-  }, [editingId]);
+  }, [editingId])
 
   // Submit a new comment
   const handleSubmit = async () => {
-    const trimmed = text.trim();
-    if (!trimmed || submitting) return;
+    const trimmed = text.trim()
+    if (!trimmed || submitting) return
 
-    setSubmitting(true);
+    setSubmitting(true)
     try {
       const res = await fetch(`/api/comments/${uploadId}`, {
         method: "POST",
@@ -113,25 +113,25 @@ export function CommentsPanel({
           text: trimmed,
           timestamp: attachTimestamp ? (currentTime ?? null) : null,
         }),
-      });
+      })
 
       if (res.ok) {
-        const data: { comment: Comment } = JSON.parse(await res.text());
-        setComments((prev) => [...prev, data.comment]);
-        setText("");
-        setAttachTimestamp(false);
+        const data: { comment: Comment } = JSON.parse(await res.text())
+        setComments((prev) => [...prev, data.comment])
+        setText("")
+        setAttachTimestamp(false)
       }
     } catch {
       // silently fail
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
-  };
+  }
 
   // Edit a comment
   const handleEdit = async (commentId: string) => {
-    const trimmed = editText.trim();
-    if (!trimmed) return;
+    const trimmed = editText.trim()
+    if (!trimmed) return
 
     try {
       const res = await fetch(`/api/comments/${uploadId}`, {
@@ -141,20 +141,20 @@ export function CommentsPanel({
           commentId,
           text: trimmed,
         }),
-      });
+      })
 
       if (res.ok) {
-        const data: { comment: Comment } = JSON.parse(await res.text());
+        const data: { comment: Comment } = JSON.parse(await res.text())
         setComments((prev) =>
           prev.map((c) => (c.id === commentId ? data.comment : c)),
-        );
-        setEditingId(null);
-        setEditText("");
+        )
+        setEditingId(null)
+        setEditText("")
       }
     } catch {
       // silently fail
     }
-  };
+  }
 
   // Delete a comment
   const handleDelete = async (commentId: string) => {
@@ -163,15 +163,15 @@ export function CommentsPanel({
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ commentId }),
-      });
+      })
 
       if (res.ok) {
-        setComments((prev) => prev.filter((c) => c.id !== commentId));
+        setComments((prev) => prev.filter((c) => c.id !== commentId))
       }
     } catch {
       // silently fail
     }
-  };
+  }
 
   return (
     <div
@@ -192,8 +192,8 @@ export function CommentsPanel({
           </div>
         ) : (
           comments.map((item) => {
-            const isOwn = user !== null && item.viewerId === user.id;
-            const isEditing = editingId === item.id;
+            const isOwn = user !== null && item.viewerId === user.id
+            const isEditing = editingId === item.id
 
             return (
               <div key={item.id} className="group flex gap-3">
@@ -215,7 +215,7 @@ export function CommentsPanel({
                         onClick={() => onSeek(item.timestamp!)}
                         className="inline-flex cursor-pointer items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-700 transition-colors hover:bg-neutral-200"
                       >
-                        <ClockIcon size={10} weight="bold"/>
+                        <ClockIcon size={10} weight="bold" />
                         {formatDuration(item.timestamp)}
                       </button>
                     )}
@@ -224,8 +224,8 @@ export function CommentsPanel({
                       <div className="ml-auto flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
                           onClick={() => {
-                            setEditingId(item.id);
-                            setEditText(item.text);
+                            setEditingId(item.id)
+                            setEditText(item.text)
                           }}
                           className="cursor-pointer p-1 text-neutral-400 transition-colors hover:text-neutral-600"
                           title="Edit"
@@ -250,10 +250,10 @@ export function CommentsPanel({
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") void handleEdit(item.id);
+                          if (e.key === "Enter") void handleEdit(item.id)
                           if (e.key === "Escape") {
-                            setEditingId(null);
-                            setEditText("");
+                            setEditingId(null)
+                            setEditText("")
                           }
                         }}
                         className="flex-1 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-sm transition-colors focus:border-neutral-400 focus:ring-2 focus:ring-neutral-900/10 focus:outline-none"
@@ -267,8 +267,8 @@ export function CommentsPanel({
                       </button>
                       <button
                         onClick={() => {
-                          setEditingId(null);
-                          setEditText("");
+                          setEditingId(null)
+                          setEditText("")
                         }}
                         className="cursor-pointer p-1 text-neutral-400 transition-colors hover:text-neutral-600"
                         title="Cancel"
@@ -283,7 +283,7 @@ export function CommentsPanel({
                   )}
                 </div>
               </div>
-            );
+            )
           })
         )}
       </div>
@@ -342,7 +342,7 @@ export function CommentsPanel({
                         : "text-neutral-400 hover:text-neutral-600"
                     }`}
                   >
-                    <ClockIcon size={14} weight="bold"/>
+                    <ClockIcon size={14} weight="bold" />
                   </button>
                 )}
               </div>
@@ -364,5 +364,5 @@ export function CommentsPanel({
         </div>
       )}
     </div>
-  );
+  )
 }

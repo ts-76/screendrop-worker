@@ -1,9 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router"
 import {
   enabledProviders,
   getSessionUser,
   isAuthEnabled,
-} from "@/lib/auth.server";
+} from "@/lib/auth.server"
 
 /**
  * Session probe for the comments UI: whether sign-in is configured on
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/auth/me")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const user = isAuthEnabled() ? await getSessionUser(request) : null;
+        const user = isAuthEnabled() ? await getSessionUser(request) : null
         return Response.json(
           {
             authEnabled: isAuthEnabled(),
@@ -23,8 +23,8 @@ export const Route = createFileRoute("/api/auth/me")({
               : null,
           },
           { headers: { "cache-control": "no-store" } },
-        );
+        )
       },
     },
   },
-});
+})

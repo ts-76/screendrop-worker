@@ -75,7 +75,12 @@ export const Route = createFileRoute("/api/upload")({
 
           const origin = new URL(request.url).origin
           return json(
-            { id, url: `${origin}/${id}`, filename: file.name, size: file.size },
+            {
+              id,
+              url: `${origin}/${id}`,
+              filename: file.name,
+              size: file.size,
+            },
             201,
           )
         }),

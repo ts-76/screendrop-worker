@@ -11,10 +11,7 @@ import {
 import { db } from "@/db"
 import { uploads } from "@/db/schema"
 import { verifyMcpAccessAssertion } from "@/lib/mcp-access.server"
-import {
-  R2BudgetExceededError,
-  guardedR2Get,
-} from "@/lib/r2-budget.server"
+import { R2BudgetExceededError, guardedR2Get } from "@/lib/r2-budget.server"
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 const MAX_TRANSCRIPT_BYTES = 256 * 1024
@@ -87,16 +84,14 @@ function createServer(context: McpContext): McpServer {
       const conditions = []
       if (query) {
         const pattern = `%${query.replaceAll("%", "\\%").replaceAll("_", "\\_")}%`
-        conditions.push(or(like(uploads.title, pattern), like(uploads.filename, pattern)))
+        conditions.push(
+          or(like(uploads.title, pattern), like(uploads.filename, pattern)),
+        )
       }
       if (mediaType) conditions.push(eq(uploads.mediaType, mediaType))
       if (decodedCursor)
         conditions.push(
-          afterSearchCursor(
-            decodedCursor,
-            uploads.createdAt,
-            uploads.id,
-          ),
+          afterSearchCursor(decodedCursor, uploads.createdAt, uploads.id),
         )
       const rows = await db
         .select({
@@ -275,7 +270,10 @@ function createServer(context: McpContext): McpServer {
       if (!exists) return errorResult("Capture not found")
       return textResult({
         id: captureId,
-        url: new URL(`/api/media/${encodeURIComponent(captureId)}`, context.request.url).toString(),
+        url: new URL(
+          `/api/media/${encodeURIComponent(captureId)}`,
+          context.request.url,
+        ).toString(),
       })
     },
   )

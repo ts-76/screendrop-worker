@@ -43,8 +43,7 @@ export const Route = createFileRoute("/api/register")({
 
           const data = parsed.data
           const id = crypto.randomUUID().split("-")[0]
-          const contentType =
-            data.content_type || "application/octet-stream"
+          const contentType = data.content_type || "application/octet-stream"
           const mediaType =
             data.media_type ||
             (isVideoContentType(contentType) ? "video" : "image")

@@ -19,7 +19,9 @@ function validCursor(value: unknown): value is SearchCursor {
   )
 }
 
-export function decodeSearchCursor(value: string | undefined): SearchCursor | null {
+export function decodeSearchCursor(
+  value: string | undefined,
+): SearchCursor | null {
   if (!value) return null
   try {
     const decoded = JSON.parse(atob(value))

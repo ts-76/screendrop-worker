@@ -28,8 +28,7 @@ async function reserve(): Promise<void> {
   }
 
   if (result.allowed) return
-  if (result.reason !== "budget_exhausted")
-    throw new R2BudgetUnavailableError()
+  if (result.reason !== "budget_exhausted") throw new R2BudgetUnavailableError()
 
   const retryAfter = configuredRetryAfter()
   if (!retryAfter) throw new R2BudgetUnavailableError()
