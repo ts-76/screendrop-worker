@@ -175,10 +175,10 @@ auto-provisioning values from the upstream template.
 Validate, commit, and deploy the update:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm run typecheck
-pnpm run lint
-pnpm run build
+vp install --frozen-lockfile
+vp run typecheck
+vp run lint
+vp run build
 
 git add -A
 git commit -m "Sync with Screendrop Worker upstream"
@@ -202,9 +202,9 @@ git fetch upstream
 git merge upstream/main
 
 # If wrangler.jsonc conflicts, keep your existing Worker and resource values.
-pnpm install --frozen-lockfile
-pnpm run typecheck
-pnpm run build
+vp install --frozen-lockfile
+vp run typecheck
+vp run build
 git push origin main
 ```
 
@@ -225,13 +225,13 @@ If you prefer to deploy manually:
 ```bash
 git clone https://github.com/fayazara/screendrop-worker.git
 cd screendrop-worker
-pnpm install
+vp install
 
 # Set your upload token as a secret
 wrangler secret put UPLOAD_TOKEN
 
 # Deploy (auto-provisions R2 + D1; the schema self-provisions at runtime)
-pnpm run deploy
+vp run deploy
 ```
 
 ## API
@@ -437,8 +437,8 @@ Configure one provider or both — only configured providers show up as sign-in 
 ## Development
 
 ```bash
-pnpm install
-pnpm run dev
+vp install
+vp run dev
 ```
 
 This starts a local dev server at `http://localhost:3000` with hot reload. Local R2 and D1 resources are created automatically and persist between runs.
@@ -447,10 +447,10 @@ This starts a local dev server at `http://localhost:3000` with hot reload. Local
 
 ```bash
 # Apply migrations locally
-pnpm run db:migrate:local
+vp run db:migrate:local
 
 # Apply migrations to production
-pnpm run db:migrate:remote
+vp run db:migrate:remote
 ```
 
 ## License
@@ -459,6 +459,6 @@ MIT
 
 ## 開発時のチェック
 
-pnpm 12.21.0 で `pnpm install --frozen-lockfile` を実行します。依存パッケージの新しいバージョンは公開から3日後に採用でき、インストール時のスクリプトは無効です。
+pnpm 12.21.0 で `vp install --frozen-lockfile` を実行します。依存パッケージの新しいバージョンは公開から3日後に採用でき、インストール時のスクリプトは無効です。
 
-`pnpm run check` でまとめて検査します。個別に実行する場合は `pnpm run lint:secrets`（Secretlint）、`pnpm run lint`（Oxlint）、`pnpm run format:check`（Oxfmt）を使います。`pnpm run format` で整形できます。
+`vp run check` でまとめて検査します。個別に実行する場合は `vp run lint:secrets`（Secretlint）、`vp run lint`（Oxlint）、`vp run format:check`（Oxfmt）を使います。`vp run format` で整形できます。
