@@ -7,21 +7,24 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
-    "preview": "pnpm run build && vite preview",
-    "deploy": "pnpm run build && wrangler deploy",
+    "preview": "vp run build && vite preview",
+    "deploy": "vp run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "lint": "oxlint .",
-    "format": "oxfmt --write .",
+    "lint": "vp lint .",
+    "format": "vp fmt .",
     "typecheck": "tsc --noEmit",
     "lint:secrets": "secretlint \"**/*\"",
-    "secretlint": "pnpm run lint:secrets",
+    "secretlint": "vp run lint:secrets",
     "test": "node --test tests/*.test.mjs",
-    "format:check": "oxfmt --check .",
-    "check": "pnpm run lint:secrets && pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test",
-    "lint:fix": "oxlint --fix ."
+    "format:check": "vp fmt --check .",
+    "check": "vp run lint:secrets && vp run lint && vp run format:check && vp run typecheck && vp run test",
+    "lint:fix": "vp lint --fix .",
+    "fmt": "vp fmt .",
+    "fmt:check": "vp fmt --check .",
+    "verify": "vp run check && vp run build"
   },
   "dependencies": {
     "@cloudflare/kumo": "^2.7.0",
@@ -53,12 +56,11 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "drizzle-kit": "^0.31.10",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
     "secretlint": "13.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.176.0",
+    "vite-plus": "1.9.0"
   },
   "packageManager": "pnpm@12.21.0",
   "cloudflare": {
