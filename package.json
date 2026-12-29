@@ -24,7 +24,9 @@
     "lint:fix": "vp lint --fix .",
     "fmt": "vp fmt .",
     "fmt:check": "vp fmt --check .",
-    "verify": "vp run check && vp run build"
+    "verify": "vp run check && vp run build",
+    "deploy:dry-run": "vp run build && wrangler deploy --dry-run",
+    "verify:release": "vp run verify && vp run deploy:dry-run"
   },
   "dependencies": {
     "@cloudflare/kumo": "^2.7.0",
