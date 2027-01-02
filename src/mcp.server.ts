@@ -8,6 +8,12 @@ import {
   decodeSearchCursor,
   encodeSearchCursor,
 } from "@/lib/mcp-pagination"
+import {
+  McpUploadError,
+  boundedMcpRequest,
+  mcpUploadInput,
+  uploadMcpCapture,
+} from "@/lib/mcp-upload.server"
 import { db } from "@/db"
 import { uploads } from "@/db/schema"
 import { verifyMcpAccessAssertion } from "@/lib/mcp-access.server"
@@ -57,7 +63,9 @@ function r2ReadError(error: unknown) {
     : errorResult("Media is temporarily unavailable")
 }
 
-function createServer(context: McpContext): McpServer {
+function createServer(context: McpContext, fingerprint: string): McpServer {
+  const owner = Reflect.get(context.env, "MCP_UPLOAD_OWNER_HASH")
+  const canUpload = owner === fingerprint
   const server = new McpServer({ name: "screendrop", version: "1.0.0" })
   const id = z.string().min(1).max(128)
 
@@ -155,6 +163,7 @@ function createServer(context: McpContext): McpServer {
         duration: capture.duration,
         createdAt: capture.createdAt,
         views: capture.views,
+        viewer: { canUpload, ...(!owner ? { fingerprint } : {}) },
         sidecars: {
           poster: Boolean(capture.posterKey),
           transcript: Boolean(capture.transcriptKey),
@@ -278,6 +287,36 @@ function createServer(context: McpContext): McpServer {
     },
   )
 
+  if (!canUpload) return server
+
+  server.registerTool(
+    "upload_capture",
+    {
+      description:
+        "Upload an image or video (canonical Base64, at most 3000 KiB) and create a public share URL. Anyone with the URL can view it. Each call creates a new capture; retries may create duplicates.",
+      inputSchema: mcpUploadInput,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) => {
+      try {
+        return textResult(
+          await uploadMcpCapture(input, context.env, context.request.url),
+        )
+      } catch (error) {
+        return errorResult(
+          error instanceof McpUploadError
+            ? error.message
+            : "Upload failed; try again later",
+        )
+      }
+    },
+  )
+
   return server
 }
 
@@ -313,8 +352,33 @@ export async function handleMcp(
       status: 429,
       headers: { "cache-control": "no-store", "retry-after": "60" },
     })
-  const handler = createMcpHandler(() =>
-    createServer({ env, identity, request }),
+  let boundedRequest: Request | null
+  try {
+    boundedRequest = await boundedMcpRequest(request)
+  } catch {
+    return new Response("Invalid request body", {
+      status: 400,
+      headers: { "cache-control": "no-store" },
+    })
+  }
+  if (!boundedRequest)
+    return new Response("MCP request exceeds the 4 MiB limit", {
+      status: 413,
+      headers: { "cache-control": "no-store" },
+    })
+  // Bind the owner to the verified Access application without returning raw claims.
+  const scope = JSON.stringify([
+    identity.issuer,
+    identity.audience,
+    identity.subject,
+  ])
+  const fingerprint = bytesToBase64(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(scope)),
+    ),
   )
-  return handler(request, env, ctx)
+  const handler = createMcpHandler(() =>
+    createServer({ env, identity, request }, fingerprint),
+  )
+  return handler(boundedRequest, env, ctx)
 }
