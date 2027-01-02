@@ -346,9 +346,9 @@ curl -X POST https://your-worker.workers.dev/api/assets/a1b2c3d4 \
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client credentials — enables "Sign in with Google" for comments | No       |
 | `AUTH_SECRET`                               | Overrides the session-cookie signing key (defaults to `UPLOAD_TOKEN`)        | No       |
 
-### Read-only MCP endpoint
+### MCP endpoint
 
-The Worker also exposes a stateless, read-only MCP endpoint at `/mcp`. It is
+The Worker also exposes a stateless MCP endpoint at `/mcp`. It is
 served by the same Worker as the public sharing and upload routes, so both the
 `workers.dev` URL and a configured Custom Domain can be used. Only the exact
 `/mcp` path is handled by MCP; all other paths keep their normal application
@@ -389,7 +389,7 @@ Do not commit real tenant identifiers or tokens. This project sets
 dashboard. The configured
 `MCP_RATE_LIMIT` binding applies a per-subject limit before tool execution.
 
-The available tools are read-only:
+The following tools are read-only:
 
 - `search_captures` — bounded metadata search with pagination
 - `get_capture` — metadata and available sidecars
@@ -397,8 +397,37 @@ The available tools are read-only:
 - `get_transcript` — transcript JSON sidecar
 - `get_download_link` — public media URL for an existing capture
 
-The endpoint does not expose upload, delete, comment, like, or settings
-operations. After configuring Access, connect an MCP client to
+Only the owner can discover or call `upload_capture`. With the Worker secret
+`MCP_UPLOAD_OWNER_HASH` unset, uploads are disabled. Call `get_capture` for an
+existing capture through the owner's own authenticated MCP connection. Set the
+secret to the returned `viewer.fingerprint` (Base64 SHA-256 of the verified
+issuer, audience and subject encoded as a JSON array). Never accept this value
+from another user. Reconnect and check `viewer.canUpload`. Once configured,
+the fingerprint is omitted. Changing the Access application requires re-enrollment.
+Other authenticated
+users retain the five read-only tools. Uploads **create a public share URL**.
+Anyone with the resulting share or media URL can view the capture.
+
+`upload_capture` accepts:
+
+| Argument | Description |
+| --- | --- |
+| `filename` | Required safe filename, at most 255 UTF-8 bytes; no paths or control characters |
+| `contentType` | Required: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/avif`, `video/mp4`, `video/webm`, or `video/quicktime` |
+| `dataBase64` | Required canonical standard Base64 including padding; no data-URL prefix or whitespace. Decoded file: 1 byte to 3000 KiB |
+| `title` | Optional title, at most 200 characters |
+| `width`, `height` | Optional positive integer dimensions, at most 100,000 |
+| `duration` | Optional duration in seconds, from 0 to 86,400 |
+| `socialEnabled` | Optional comments/likes switch, defaults to `true` |
+
+It returns `{ id, url, filename, size }` after R2 and D1 storage succeeds.
+Each call creates a new capture; retrying a completed call can create duplicates.
+The whole MCP JSON-RPC request is limited to 4 MiB, including requests sent
+without `Content-Length`. Larger uploads must use the existing upload API.
+SVG, HTML, remote URL imports, and sidecar uploads are not supported by this tool.
+If D1 registration fails, the Worker attempts to remove the new R2 object.
+
+The endpoint does not expose delete, comment, like, or settings operations. After configuring Access, connect an MCP client to
 `https://<your-worker>/mcp` (or the equivalent `workers.dev` URL).
 
 ### Comment sign-in (required OAuth)
